@@ -11,6 +11,7 @@ const ID_BYTES: usize = 32;
 
 /// A new session identifier (for the cookie) and its hash (for the store). A new one is made at every sign-in, so an identifier planted before sign-in is useless.
 pub fn new_session() -> (String, String) {
+    // The identifier is the secret: 256 bits from the operating system's random source.
     let id = random_token(ID_BYTES);
     let hash = hash_id(&id);
     (id, hash)
@@ -24,6 +25,7 @@ pub fn hash_id(id: &str) -> String {
 /// The `Set-Cookie` value that sets the session cookie: `__Host-` prefix (so the browser enforces `Secure`, `Path=/` and no `Domain`), `Secure`, `HttpOnly`, `SameSite=Lax`, `Max-Age` in seconds.
 /// Returns `None` for a name without the prefix (a cookie of this kind must never be made without it).
 pub fn set_cookie(name: &str, id: &str, max_age_secs: u64) -> Option<String> {
+    // The prefix is what makes the browser enforce `Secure`, `Path=/` and no `Domain`.
     name.starts_with("__Host-")
         .then(|| format!("{name}={id}; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age={max_age_secs}"))
 }
@@ -46,6 +48,7 @@ mod tests {
     /// An identifier is 43 characters (256 bits), its hash differs, and two sessions never share either.
     #[test]
     fn identifiers_are_long_random_and_hashed() {
+        // 32 bytes in base64url without padding are 43 characters.
         let (id, hash) = new_session();
         assert_eq!(id.len(), 43);
         assert_eq!(hash, hash_id(&id));
@@ -64,6 +67,7 @@ mod tests {
             clear_cookie("__Host-hub-admin").as_deref(),
             Some("__Host-hub-admin=; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=0")
         );
+        // A name without the prefix is refused, so a weaker cookie cannot be made by mistake.
         assert_eq!(set_cookie("hub-admin", "abc", 1), None);
         assert_eq!(clear_cookie("hub-admin"), None);
     }
@@ -72,6 +76,7 @@ mod tests {
     #[test]
     fn a_cookie_is_found_by_exact_name() {
         assert_eq!(cookie_value("a=1; __Host-x=two; b=3", "__Host-x"), Some("two"));
+        // A longer name that starts with the wanted one is not a match.
         assert_eq!(cookie_value("a=1; __Host-xy=two", "__Host-x"), None);
         assert_eq!(cookie_value("", "a"), None);
     }

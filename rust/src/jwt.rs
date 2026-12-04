@@ -66,6 +66,7 @@ pub struct Opened {
 
 /// The key id a token names, for a key refresh before verification (`None` when the token is malformed).
 pub fn key_id(token: &str) -> Option<String> {
+    // Only the first segment is read; nothing is verified here, so the result is a hint for the refresh and no more.
     let header = token.split('.').next()?;
     let h: Header = serde_json::from_slice(&URL_SAFE_NO_PAD.decode(header).ok()?).ok()?;
     Some(h.kid)
@@ -73,6 +74,7 @@ pub fn key_id(token: &str) -> Option<String> {
 
 /// Verify the signature of `token` against `keys`, allowing only `algorithms`, and return its header type and claims.
 pub fn open(token: &str, keys: &JwkSet, algorithms: &[Algorithm]) -> Result<Opened, Error> {
+    // Exactly three segments: a fourth (or a missing one) is not a compact JWS.
     let mut parts = token.split('.');
     let (Some(h64), Some(p64), Some(s64), None) = (parts.next(), parts.next(), parts.next(), parts.next()) else {
         return Err(Error::Malformed);
@@ -80,6 +82,7 @@ pub fn open(token: &str, keys: &JwkSet, algorithms: &[Algorithm]) -> Result<Open
     let header: Header = serde_json::from_slice(&URL_SAFE_NO_PAD.decode(h64).map_err(|_| Error::Malformed)?)
         .map_err(|_| Error::Malformed)?;
     // The algorithm must be implemented here AND allowed by the caller: `none` and the HMACs are not implemented, so they can never pass.
+    // (Every refusal below returns before any claim is parsed.)
     let alg = Algorithm::from_name(&header.alg).filter(|a| algorithms.contains(a)).ok_or(Error::Algorithm)?;
     // The key is chosen by the token's id from OUR set; a token cannot bring its own.
     let key = keys.find(&header.kid).ok_or(Error::Key)?;
@@ -100,18 +103,22 @@ pub fn open(token: &str, keys: &JwkSet, algorithms: &[Algorithm]) -> Result<Open
 
 /// Check `sig` over `message` with the public key `key` for `alg`; the key type must fit the algorithm.
 fn verify_signature(alg: Algorithm, key: &Jwk, message: &[u8], sig: &[u8]) -> Result<(), Error> {
+    // A key member that is not base64url makes the key unusable, not the token malformed.
     let decode = |s: &str| URL_SAFE_NO_PAD.decode(s).map_err(|_| Error::Key);
     match alg {
         Algorithm::Rs256 => {
+            // An RSA key is the only type that fits RS256.
             if key.kty != "RSA" {
                 return Err(Error::Key);
             }
+            // ring takes the modulus and exponent as big-endian bytes and enforces the 2048 to 8192 bit range itself.
             let (n, e) = (decode(&key.n)?, decode(&key.e)?);
             RsaPublicKeyComponents { n: &n, e: &e }
                 .verify(&signature::RSA_PKCS1_2048_8192_SHA256, message, sig)
                 .map_err(|_| Error::Signature)
         }
         Algorithm::Es256 => {
+            // ES256 is P-256 only; a key on another curve must not be tried.
             if key.kty != "EC" || key.crv != "P-256" {
                 return Err(Error::Key);
             }
@@ -120,6 +127,7 @@ fn verify_signature(alg: Algorithm, key: &Jwk, message: &[u8], sig: &[u8]) -> Re
             if x.len() != 32 || y.len() != 32 {
                 return Err(Error::Key);
             }
+            // 1 byte for the format marker plus two 32-byte coordinates.
             let mut point = Vec::with_capacity(65);
             point.push(0x04);
             point.extend_from_slice(&x);
@@ -129,6 +137,7 @@ fn verify_signature(alg: Algorithm, key: &Jwk, message: &[u8], sig: &[u8]) -> Re
                 .map_err(|_| Error::Signature)
         }
         Algorithm::EdDsa => {
+            // EdDSA here means Ed25519, whose public key is the 32 bytes in `x`.
             if key.kty != "OKP" || key.crv != "Ed25519" {
                 return Err(Error::Key);
             }
@@ -163,9 +172,11 @@ mod tests {
     /// `none`, an HMAC, an algorithm the caller did not allow, a mismatched key type, a tampered payload, an unknown key id and a malformed token are all refused.
     #[test]
     fn forgeries_and_misuse_are_refused() {
+        // An ES256 key is enough here: the algorithm checks do not depend on which suite signed.
         let s = Signer::new(Suite::Es256, "k1");
         let keys = s.jwks();
         let good = s.sign(&json!({ "sub": "u" }));
+        // An unsigned token that claims to be an administrator: the empty signature must never be accepted.
         let none = format!(
             "{}.{}.",
             URL_SAFE_NO_PAD.encode(json!({"alg":"none","kid":"k1"}).to_string()),
@@ -185,6 +196,7 @@ mod tests {
                 .unwrap_err(),
             Error::Algorithm
         );
+        // Swap the payload but keep the old signature.
         let parts: Vec<&str> = good.split('.').collect();
         let tampered =
             format!("{}.{}.{}", parts[0], URL_SAFE_NO_PAD.encode(json!({"sub":"admin"}).to_string()), parts[2]);
@@ -202,6 +214,7 @@ mod tests {
     fn a_key_for_encryption_is_skipped() {
         let s = Signer::new(Suite::Es256, "k1");
         let mut keys = s.jwks();
+        // The key set is parsed elsewhere, so the test marks the key directly.
         keys.keys[0].use_ = Some("enc".into());
         assert_eq!(open(&s.sign(&json!({})), &keys, &CONTRACT_ALGORITHMS).unwrap_err(), Error::Key);
     }

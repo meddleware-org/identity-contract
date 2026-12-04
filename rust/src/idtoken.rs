@@ -48,16 +48,19 @@ pub struct IdClaims {
 
 /// A string claim.
 fn string<'a>(claims: &'a serde_json::Map<String, Value>, name: &str) -> Option<&'a str> {
+    // A claim of another JSON type reads as absent, never as a coerced string.
     claims.get(name).and_then(Value::as_str)
 }
 
 /// An integer time claim.
 fn time(claims: &serde_json::Map<String, Value>, name: &str) -> Option<i64> {
+    // Floats and strings are not times: only an exact integer counts.
     claims.get(name).and_then(Value::as_i64)
 }
 
 /// The audiences of a token: one string or a list of strings.
 pub(crate) fn audiences(claims: &serde_json::Map<String, Value>) -> Result<Vec<&str>, Error> {
+    // RFC 7519 allows `aud` as one string or an array of strings; anything else is unusable.
     match claims.get("aud") {
         Some(Value::String(a)) => Ok(vec![a.as_str()]),
         Some(Value::Array(list)) => list.iter().map(|v| v.as_str().ok_or(Error::Claim)).collect(),
@@ -67,17 +70,21 @@ pub(crate) fn audiences(claims: &serde_json::Map<String, Value>) -> Result<Vec<&
 
 /// Verify an ID token against `keys` for the sign-in described by `o`.
 pub fn verify_id_token(token: &str, keys: &JwkSet, o: &IdOptions<'_>) -> Result<IdClaims, Error> {
+    // The signature comes first: no claim below is read from a token that failed it.
     let opened = jwt::open(token, keys, &CONTRACT_ALGORITHMS)?;
     // An ID token is a statement for the client, never an access token: refuse one that says it is for APIs.
     if !opened.typ.is_empty() && opened.typ != "jwt" {
         return Err(Error::Type);
     }
     let c = &opened.claims;
+    // An exact string match: no prefix, case folding or trailing-slash tolerance.
     if string(c, "iss") != Some(o.issuer) {
         return Err(Error::Issuer);
     }
+    // Bounded and non-blank, because the subject becomes a key in the caller's session store.
     let subject =
         string(c, "sub").filter(|s| !s.trim().is_empty() && s.chars().count() <= 512).ok_or(Error::Claim)?.to_owned();
+    // The token must be addressed to this client.
     let aud = audiences(c)?;
     if !aud.contains(&o.client_id) {
         return Err(Error::Audience);
@@ -86,10 +93,13 @@ pub fn verify_id_token(token: &str, keys: &JwkSet, o: &IdOptions<'_>) -> Result<
     if (aud.len() > 1 || c.contains_key("azp")) && string(c, "azp") != Some(o.client_id) {
         return Err(Error::Audience);
     }
+    // Both times are required: a token with no expiry would never end.
     let (Some(exp), Some(iat)) = (time(c, "exp"), time(c, "iat")) else { return Err(Error::Claim) };
+    // Expired, or issued in the future, each with the bounded clock skew.
     if o.now > exp + SKEW_SECS || iat > o.now + SKEW_SECS {
         return Err(Error::Expired);
     }
+    // `nbf` is optional, but when present it must be a time and must have begun.
     if let Some(nbf) = c.get("nbf") {
         let nbf = nbf.as_i64().ok_or(Error::Claim)?;
         if nbf > o.now + SKEW_SECS {
@@ -103,10 +113,12 @@ pub fn verify_id_token(token: &str, keys: &JwkSet, o: &IdOptions<'_>) -> Result<
     if string(c, "nonce") != Some(o.nonce) {
         return Err(Error::Binding);
     }
+    // Assurance: when the caller requires certain `acr` values, the token must reach one of them.
     let acr = string(c, "acr").unwrap_or("").to_owned();
     if !o.accepted_acr.is_empty() && !o.accepted_acr.contains(&acr.as_str()) {
         return Err(Error::Binding);
     }
+    // Display fields are capped (the username at 200 characters) so a long value cannot bloat a session.
     Ok(IdClaims {
         subject,
         session_id: string(c, "sid").unwrap_or("").to_owned(),
@@ -147,6 +159,7 @@ mod tests {
     /// Run a check against every suite (RS256 and ES256 signers).
     fn each(check: impl Fn(&Signer, &JwkSet)) {
         for suite in [Suite::Rs256, Suite::Es256] {
+            // A fresh key per suite, with the same key id each time.
             let signer = Signer::new(suite, "k1");
             let keys = signer.jwks();
             check(&signer, &keys);
@@ -181,6 +194,7 @@ mod tests {
                 edit(&mut c);
                 verify_id_token(&s.sign(&c), keys, &options())
             };
+            // Each line below changes one claim of the valid token and names the reason it is refused.
             assert_eq!(try_with(&|c| c["iss"] = "https://evil".into()), Err(Error::Issuer));
             assert_eq!(try_with(&|c| c["aud"] = "other".into()), Err(Error::Audience));
             assert_eq!(
@@ -195,7 +209,9 @@ mod tests {
                 })
                 .is_ok()
             );
+            // An authorized party that is not this client is refused even with one audience.
             assert_eq!(try_with(&|c| c["azp"] = "other".into()), Err(Error::Audience));
+            // One second past the 60-second skew on each time claim.
             assert_eq!(try_with(&|c| c["exp"] = json!(NOW - 61)), Err(Error::Expired));
             assert_eq!(try_with(&|c| c["iat"] = json!(NOW + 61)), Err(Error::Expired));
             assert_eq!(try_with(&|c| c["nbf"] = json!(NOW + 61)), Err(Error::Expired));
@@ -205,7 +221,9 @@ mod tests {
                 }),
                 Err(Error::Claim)
             );
+            // A blank subject is unusable.
             assert_eq!(try_with(&|c| c["sub"] = " ".into()), Err(Error::Claim));
+            // The nonce must be the one of this request, and must be present.
             assert_eq!(try_with(&|c| c["nonce"] = "other".into()), Err(Error::Binding));
             assert_eq!(
                 try_with(&|c| {
@@ -231,6 +249,7 @@ mod tests {
     #[test]
     fn options_edge_cases() {
         each(|s, keys| {
+            // One valid token serves both edge cases.
             let token = s.sign(&claims());
             assert_eq!(verify_id_token(&token, keys, &IdOptions { nonce: "", ..options() }), Err(Error::Claim));
             assert!(verify_id_token(&token, keys, &IdOptions { accepted_acr: &[], ..options() }).is_ok());
@@ -243,10 +262,12 @@ mod tests {
         each(|s, keys| {
             assert_eq!(verify_id_token(&s.sign_with_typ(&claims(), "at+jwt"), keys, &options()), Err(Error::Type));
             assert!(verify_id_token(&s.sign_with_typ(&claims(), "JWT"), keys, &options()).is_ok());
+            // A token from a stranger's key, claiming our key id.
             let other = Signer::new(Suite::Es256, "k1");
             let forged = other.sign(&claims());
             // The same key id, a different key: the signature cannot verify (or the key type does not fit).
             assert!(verify_id_token(&forged, &Signer::new(Suite::Rs256, "k1").jwks(), &options()).is_err());
+            // Too few segments.
             assert_eq!(verify_id_token("a.b", keys, &options()), Err(Error::Malformed));
         });
     }

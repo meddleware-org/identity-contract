@@ -12,15 +12,25 @@
 //! - [`authzen`]: the AuthZEN 1.0 decision request and response, and the decision cache (allow 30 s, deny 5 s, never with a context).
 //! - [`session`]: session identifiers (256 random bits, only a hash stored) and the exact cookie attributes.
 
+/// AuthZEN 1.0 decision request and response, and the decision cache.
 pub mod authzen;
+/// The provider's discovery document, checked against contract section 1.
 pub mod discovery;
+/// The one error type every check returns.
 pub mod error;
+/// Verification of the ID token of a console sign-in.
 pub mod idtoken;
+/// JSON Web Keys and key sets (RFC 7517), parsed with the shapes this crate accepts.
 pub mod jwk;
+/// Compact JWS parsing and signature checks with pinned algorithms.
 pub mod jwt;
+/// The refresh and age rules for a cached key set.
 pub mod keyset;
+/// Verification of the back-channel logout token, with its replay cache.
 pub mod logout;
+/// The one-time values of an authorization request: `state`, `nonce` and the PKCE pair.
 pub mod pkce;
+/// Session identifiers, their stored hash and the exact cookie attributes.
 pub mod session;
 /// Throw-away keys and token signing for tests (enabled by the `testing` feature for other crates' tests; never trusted by production).
 #[cfg(any(test, feature = "testing"))]

@@ -53,7 +53,9 @@ impl ReplayCache {
 
     /// Record `key` until `until`; `true` when it was already there (a replay) or when the cache is full of unexpired entries (refuse rather than forget).
     fn seen(&mut self, key: String, until: i64, now: i64) -> bool {
+        // Forget entries whose token would be refused as expired anyway, so the cache cannot grow without bound.
         self.seen.retain(|_, t| *t > now);
+        // A repeat is a replay. A full cache also refuses: dropping an entry could let a replay through.
         if self.seen.contains_key(&key) || self.seen.len() >= REPLAY_CAPACITY {
             return true;
         }
@@ -69,17 +71,21 @@ pub fn verify_logout_token(
     o: &LogoutOptions<'_>,
     replay: &mut ReplayCache,
 ) -> Result<LogoutClaims, Error> {
+    // The signature first; the typ check then keeps an ID token or an access token from passing as a logout token.
     let opened = jwt::open(token, keys, &CONTRACT_ALGORITHMS)?;
     if opened.typ != "logout+jwt" {
         return Err(Error::Type);
     }
     let c = &opened.claims;
+    // An exact string match on the issuer.
     if c.get("iss").and_then(Value::as_str) != Some(o.issuer) {
         return Err(Error::Issuer);
     }
+    // The token must be addressed to this client.
     if !audiences(c)?.contains(&o.client_id) {
         return Err(Error::Audience);
     }
+    // Both times are required; the logout token lives for minutes and the skew is the one of the ID token.
     let (Some(iat), Some(exp)) = (c.get("iat").and_then(Value::as_i64), c.get("exp").and_then(Value::as_i64)) else {
         return Err(Error::Claim);
     };
@@ -90,18 +96,23 @@ pub fn verify_logout_token(
     if c.contains_key("nonce") {
         return Err(Error::Claim);
     }
+    // The `events` member is what makes this a logout token (Back-Channel Logout, section 2.4).
     if !c.get("events").and_then(Value::as_object).is_some_and(|e| e.contains_key(EVENT)) {
         return Err(Error::Claim);
     }
+    // Absent and non-string both read as empty.
     let text = |name: &str| c.get(name).and_then(Value::as_str).unwrap_or("").to_owned();
     let (subject, session_id) = (text("sub"), text("sid"));
+    // At least one of the two must say whose session ends.
     if subject.is_empty() && session_id.is_empty() {
         return Err(Error::Claim);
     }
+    // The token id is what the replay check keys on, so it is required.
     let jti = text("jti");
     if jti.is_empty() {
         return Err(Error::Claim);
     }
+    // Remembered until the token could no longer pass the expiry check, which is when a replay stops mattering. Checked last, so a refused token never fills the cache.
     if replay.seen(format!("{}|{jti}", o.issuer), exp + SKEW_SECS, o.now) {
         return Err(Error::Replay);
     }
@@ -136,6 +147,7 @@ mod tests {
     /// A valid token is accepted once and refused as a replay the second time.
     #[test]
     fn accepted_once() {
+        // Both algorithms, since the console may be given either.
         for suite in [Suite::Rs256, Suite::Es256] {
             let s = Signer::new(suite, "k1");
             let keys = s.jwks();
@@ -153,12 +165,14 @@ mod tests {
     #[test]
     fn every_defect_is_refused() {
         let s = Signer::new(Suite::Es256, "k1");
+        // One ES256 signer serves every defect.
         let keys = s.jwks();
         let try_with = |typ: &str, edit: &dyn Fn(&mut serde_json::Value)| {
             let mut c = claims();
             edit(&mut c);
             verify_logout_token(&s.sign_with_typ(&c, typ), &keys, &options(), &mut ReplayCache::new())
         };
+        // Each line below changes one thing in a valid token and names the reason it is refused.
         assert_eq!(try_with("JWT", &|_| {}), Err(Error::Type), "an ID token is not a logout token");
         assert_eq!(try_with("logout+jwt", &|c| c["iss"] = "https://evil".into()), Err(Error::Issuer));
         assert_eq!(try_with("logout+jwt", &|c| c["aud"] = "other".into()), Err(Error::Audience));
@@ -196,7 +210,9 @@ mod tests {
     /// A full replay cache refuses instead of forgetting; expired entries are dropped.
     #[test]
     fn the_replay_cache_is_bounded() {
+        // Keys are unique, so each loop pass adds a new entry.
         let mut cache = ReplayCache::new();
+        // Fill the cache to its limit with entries that are still live.
         for i in 0..REPLAY_CAPACITY {
             assert!(!cache.seen(format!("k{i}"), NOW + 100, NOW));
         }

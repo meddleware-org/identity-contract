@@ -1,1 +1,4 @@
+# Files git ignores in the Rust crate; read by git only.
+
+# Cargo build output: large, machine-specific and rebuilt from source.
 target/
