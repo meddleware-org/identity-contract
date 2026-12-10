@@ -114,7 +114,11 @@ func verifySignature(alg Algorithm, key crypto.PublicKey, signingInput, sig []by
 	switch alg {
 	case ES256:
 		pub, ok := key.(*ecdsa.PublicKey)
-		if !ok || len(sig) != 64 {
+		// A key of another type than the algorithm needs is no key for this token (CodeKey); a signature of the wrong length is a bad signature.
+		if !ok {
+			return newError(CodeKey)
+		}
+		if len(sig) != 64 {
 			return newError(CodeSignature)
 		}
 		sum := sha256.Sum256(signingInput)
@@ -124,13 +128,16 @@ func verifySignature(alg Algorithm, key crypto.PublicKey, signingInput, sig []by
 	// Ed25519 signs the input directly; there is no separate hash.
 	case EdDSA:
 		pub, ok := key.(ed25519.PublicKey)
-		if !ok || !ed25519.Verify(pub, signingInput, sig) {
+		if !ok {
+			return newError(CodeKey)
+		}
+		if !ed25519.Verify(pub, signingInput, sig) {
 			return newError(CodeSignature)
 		}
 	case RS256:
 		pub, ok := key.(*rsa.PublicKey)
 		if !ok {
-			return newError(CodeSignature)
+			return newError(CodeKey)
 		}
 		sum := sha256.Sum256(signingInput)
 		if rsa.VerifyPKCS1v15(pub, crypto.SHA256, sum[:], sig) != nil {

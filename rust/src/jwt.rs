@@ -113,6 +113,11 @@ fn verify_signature(alg: Algorithm, key: &Jwk, message: &[u8], sig: &[u8]) -> Re
             }
             // ring takes the modulus and exponent as big-endian bytes and enforces the 2048 to 8192 bit range itself.
             let (n, e) = (decode(&key.n)?, decode(&key.e)?);
+            // A modulus outside 2048 to 8192 bits is no usable key (the contract's floor, the same refusal and code as the Go verifier), not a bad signature.
+            let bits = n.iter().position(|b| *b != 0).map_or(0, |i| (n.len() - i) * 8 - n[i].leading_zeros() as usize);
+            if !(2048..=8192).contains(&bits) {
+                return Err(Error::Key);
+            }
             RsaPublicKeyComponents { n: &n, e: &e }
                 .verify(&signature::RSA_PKCS1_2048_8192_SHA256, message, sig)
                 .map_err(|_| Error::Signature)

@@ -6,11 +6,11 @@
 **Template:**
 
 - AUDIT_TEMPLATE.md (2026-11-01)
-- AUDIT_TEMPLATE_AUTH.md
-- AUDIT_TEMPLATE_RFC.md
-- AUDIT_TEMPLATE_IOP.md
-- AUDIT_TEMPLATE_PRIV.md
-- AUDIT_TEMPLATE_DOCS.md
+- AUDIT_TEMPLATE_AUTH.md (2026-10-08)
+- AUDIT_TEMPLATE_RFC.md (2026-11-19)
+- AUDIT_TEMPLATE_IOP.md (2026-11-19)
+- AUDIT_TEMPLATE_PRIV.md (2026-11-20)
+- AUDIT_TEMPLATE_DOCS.md (2026-11-20)
 
 **Package manager / lockfile:** Go modules (standard library only); Cargo.lock committed for the Rust crate
 **Publish model:** git tags (`v0.0.6` is the Rust crate's pin in the consoles); no registry package

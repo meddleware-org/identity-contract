@@ -5,6 +5,17 @@ release is a patch bump, breaking changes included.
 
 ## [Unreleased]
 
+## [0.0.7] - 2026-12-10
+
+### Added
+
+- `vectors/jws.json`: shared signature-layer vectors (21 cases: valid RS256, ES256 and EdDSA, a tampered payload, a truncated signature, `alg: none`, the HS256 key-confusion forgery, an algorithm outside the caller's list, an unknown or wrong-type key, a key stated for another algorithm, an encryption key, a key with a private member, a 1024-bit key, a DER ES256 signature, and malformed tokens), held by both `verifier/vectors_test.go` and `rust/tests/vectors.rs` to the same verdict and refusal code. `vectors/gen/main.go` regenerates them on purpose; the tests only read the file (FU-0190).
+
+### Changed
+
+- The Rust crate pins `serde` 1.0.230 (1.0.229 was yanked) and `serde_json` 1.0.157 (RUSTSEC-2026-0649, 0650 and 0659).
+- The vectors found three differences between the two implementations, now closed (and written into `docs/CONTRACT.md` section 2): the Go verifier now refuses a key whose JWK states another algorithm (`KeySet.KeyFor`, `JWK.Alg`; the Rust crate already did); the Rust crate now ignores a published key that carries a private member (`d`) and reports an RSA modulus outside 2048 to 8192 bits as no usable key (code `key`) instead of a bad signature; the Go verifier reports a key of the wrong type for the algorithm as `key` (it said `signature`), as the Rust crate does.
+
 ## [0.0.6] - 2026-11-27
 
 ### Added

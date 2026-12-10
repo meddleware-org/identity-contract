@@ -141,12 +141,12 @@ func TestAlgorithmListCanOnlyBeNarrowed(t *testing.T) {
 	}
 }
 
-// TestKeyTypeMustMatchAlgorithm: an RS256 header over an EC key (key confusion) fails the signature check.
+// TestKeyTypeMustMatchAlgorithm: an RS256 header over an EC key (key confusion) is refused as no usable key (CodeKey), as in the Rust crate (shared vector kid-wrong-type).
 func TestKeyTypeMustMatchAlgorithm(t *testing.T) {
 	ec := newES256(t, "k1")
 	tok := compact(t, map[string]any{"alg": "RS256", "typ": "at+jwt", "kid": "k1"}, goodClaims(), ec)
 	_, err := VerifyAccessToken(context.Background(), tok, opts(keysFor(ec)))
-	wantCode(t, err, CodeSignature)
+	wantCode(t, err, CodeKey)
 }
 
 // TestErrorsCarryOnlyTheCode: the error text is the code and nothing from the token.

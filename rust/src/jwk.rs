@@ -39,6 +39,9 @@ pub struct Jwk {
     /// The y coordinate of an EC key, base64url.
     #[serde(default)]
     pub y: String,
+    /// A private member. A published key that carries one was not meant to be published, so it is never used (the same refusal as the Go verifier).
+    #[serde(default)]
+    pub d: Option<String>,
 }
 
 /// A set of keys as the provider publishes it.
@@ -61,8 +64,8 @@ impl JwkSet {
         Ok(set)
     }
 
-    /// The signing key with this id, if the set has one (a key marked for another use is skipped).
+    /// The signing key with this id, if the set has one (a key marked for another use, or one that carries a private member, is skipped).
     pub fn find(&self, kid: &str) -> Option<&Jwk> {
-        self.keys.iter().find(|k| k.kid == kid && k.use_.as_deref().is_none_or(|u| u == "sig"))
+        self.keys.iter().find(|k| k.kid == kid && k.d.is_none() && k.use_.as_deref().is_none_or(|u| u == "sig"))
     }
 }

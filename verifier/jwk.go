@@ -25,6 +25,8 @@ type JWK struct {
 	Kid string `json:"kid,omitempty"`
 	// Use is "sig" or empty; a key meant for encryption is not a signature key.
 	Use string `json:"use,omitempty"`
+	// Alg is the algorithm the provider says the key is for, when it says (RFC 7517 section 4.4); a token of another algorithm never verifies with it.
+	Alg string `json:"alg,omitempty"`
 	// Crv is the curve of an EC (P-256) or OKP (Ed25519) key.
 	Crv string `json:"crv,omitempty"`
 	// X is the base64url x coordinate (EC) or public key (OKP).

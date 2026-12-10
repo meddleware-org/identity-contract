@@ -1,6 +1,6 @@
-# The platform identity contract (draft v1, 2026-11-20)
+# The platform identity contract (v1, 2026-11-20)
 
-Status: **draft** (ADR-0016 in the Meddleware workspace, Accepted 2026-11-20). This file is the contract's canonical text from the first release of this repository. It is the one interface every Meddleware service, console, Worker and client may rely on for sign-in
+Status: **v1**, implemented by the verifier and the conformance suite in this repository (ADR-0016 in the Meddleware workspace, Accepted 2026-11-20). This file is the contract's canonical text from the first release of this repository. It is the one interface every Meddleware service, console, Worker and client may rely on for sign-in
 and authorization. It is written against **standards, not against a product**: Keycloak is the reference implementation, and any provider that passes the
 contract test suite (FU-0190) is a drop-in replacement. A service that needs something not in this contract asks for the contract to change; it does not reach
 into the provider. Words MUST, SHOULD and MAY are used as in RFC 2119.
@@ -23,7 +23,8 @@ draft (revision 17) and is cited only as a target profile.
 ## 2. Access tokens (RFC 9068)
 
 - Access tokens for our APIs are **JWTs with header `typ: at+jwt`**, signed with an algorithm from a short allow-list pinned in the verifier (**ES256, EdDSA or RS256**;
-  never `none`, never an HMAC algorithm, never an algorithm taken from the token).
+  never `none`, never an HMAC algorithm, never an algorithm taken from the token). A key whose JWK states an `alg` (RFC 7517 section 4.4) is used only for that algorithm; a key with a private member, a
+  `use` other than `sig`, or an RSA modulus under 2048 bits is not a key at all. The shared vectors (`vectors/jws.json`) hold both implementations to these rules.
 - Required claims: `iss`, `sub`, `aud`, `exp`, `iat`, `jti`, `client_id`, `scope`. Lifetime at most **5 minutes** for machine clients and 15 minutes for users; clock
   skew tolerance at most 60 seconds.
 - **Audience.** Every resource server has one fixed audience URI (for example `https://walrus-storage-relay-origin.meddleware.dev`, `https://registry.meddleware.co.uk`) and MUST reject a

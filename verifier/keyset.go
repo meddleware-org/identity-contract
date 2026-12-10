@@ -45,6 +45,8 @@ type KeySet struct {
 	mu sync.Mutex
 	// keys maps a kid to its public key.
 	keys map[string]crypto.PublicKey
+	// algs maps a kid to the algorithm its JWK states (absent when it states none).
+	algs map[string]string
 	// fetchedAt is when the cache was last filled successfully.
 	fetchedAt time.Time
 	// lastTry is when a fetch was last attempted (successful or not), for the 30-second rule.
@@ -92,6 +94,22 @@ func (s *KeySet) Key(ctx context.Context, kid string) (crypto.PublicKey, error) 
 	return nil, newError(CodeKey)
 }
 
+// KeyFor is Key for a token that claims `alg`: a key whose JWK states another algorithm is refused with CodeAlgorithm (RFC 7517 section 4.4: the
+// `alg` member names the algorithm the key is for), the same rule as the Rust crate (the shared vectors `key-stated-for-another-alg`).
+func (s *KeySet) KeyFor(ctx context.Context, kid string, alg Algorithm) (crypto.PublicKey, error) {
+	key, err := s.Key(ctx, kid)
+	if err != nil {
+		return nil, err
+	}
+	s.mu.Lock()
+	stated := s.algs[kid]
+	s.mu.Unlock()
+	if stated != "" && stated != string(alg) {
+		return nil, newError(CodeAlgorithm)
+	}
+	return key, nil
+}
+
 // refresh replaces the cache with a freshly fetched key set. A failed fetch keeps the old keys (a provider outage must not log everyone out
 // before the keys' own expiry), and a set that is too large or has no usable key is refused as a whole. The caller holds the lock.
 func (s *KeySet) refresh(ctx context.Context, now time.Time) error {
@@ -103,6 +121,7 @@ func (s *KeySet) refresh(ctx context.Context, now time.Time) error {
 		return newError(CodeKey)
 	}
 	next := make(map[string]crypto.PublicKey, len(jwks))
+	nextAlgs := make(map[string]string, len(jwks))
 	for _, k := range jwks {
 		if k.Kid == "" {
 			continue
@@ -113,11 +132,14 @@ func (s *KeySet) refresh(ctx context.Context, now time.Time) error {
 			continue
 		}
 		next[k.Kid] = pub
+		if k.Alg != "" {
+			nextAlgs[k.Kid] = k.Alg
+		}
 	}
 	if len(next) == 0 {
 		return newError(CodeKey)
 	}
-	s.keys, s.fetchedAt = next, now
+	s.keys, s.algs, s.fetchedAt = next, nextAlgs, now
 	return nil
 }
 

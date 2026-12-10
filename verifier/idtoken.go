@@ -68,7 +68,7 @@ func openSigned(ctx context.Context, token string, keys *KeySet, algs []Algorith
 	if !ok {
 		return nil, newError(CodeAlgorithm)
 	}
-	key, err := keys.Key(ctx, p.hdr.Kid)
+	key, err := keys.KeyFor(ctx, p.hdr.Kid, alg)
 	if err != nil {
 		return nil, err
 	}

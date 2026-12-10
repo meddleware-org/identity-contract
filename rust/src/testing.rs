@@ -54,6 +54,7 @@ impl Signer {
                 crv: String::new(),
                 x: String::new(),
                 y: String::new(),
+                d: None,
             },
             (Suite::Es256, Some(ec)) => {
                 // The uncompressed point: 0x04 || x || y.
@@ -68,6 +69,7 @@ impl Signer {
                     crv: "P-256".into(),
                     x: URL_SAFE_NO_PAD.encode(&point[1..33]),
                     y: URL_SAFE_NO_PAD.encode(&point[33..65]),
+                    d: None,
                 }
             }
             // `new` always makes the key pair for ES256, so this arm cannot be reached.

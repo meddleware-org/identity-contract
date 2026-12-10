@@ -102,7 +102,7 @@ func VerifyAccessToken(ctx context.Context, token string, o Options) (*Claims, e
 		return nil, newError(CodeAlgorithm)
 	}
 	// Find the key by `kid`; the cache decides whether a refresh is allowed.
-	key, err := o.Keys.Key(ctx, p.hdr.Kid)
+	key, err := o.Keys.KeyFor(ctx, p.hdr.Kid, alg)
 	if err != nil {
 		return nil, err
 	}

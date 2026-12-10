@@ -1,0 +1,304 @@
+{
+  "description": "Shared signature-layer vectors for the Go verifier and the Rust crate. A case passes when the verdict (ok or reject) and, for a reject, the code match.",
+  "keys": [
+    {
+      "e": "AQAB",
+      "kid": "rs-1",
+      "kty": "RSA",
+      "n": "uEaeeuXx6g6OU_NXgxgriJWE6eukiDLbrM5_3sgy3WouNVf6Muqzhf9i7QmtxIKRz2uDoIqCXDkjZA7wp7u8W2OsFKsJReOEMGsnr5ZxYhqhHl3CtBsw08FXDyNJRtjwEERhFs5S9DmKrWQnh_jNOB0Z2h3uNxxsSH4gnmVB0KOl0LQSS3UU1CP6ogkCgiM2mgk9xfzKR6LiE94hrJkZ_30SdVyaR8uHDCqahghH5-E0WYCYTqLQ0-uhAA1qlvKrWckJb2MhE9pCVlbIxew9ucLZFC5oKTKyPe3Qw8y24WV1gbkFZDsTHlZXsGfJpeEclwADBZ-9t1JzsPUxyklUUQ",
+      "use": "sig"
+    },
+    {
+      "crv": "P-256",
+      "kid": "es-1",
+      "kty": "EC",
+      "x": "PPK5PVgHxbAr5xOqeOtixxwBU3ZuEpHzubPuFjT4NoM",
+      "y": "_5KrjHEefzPK7hnr7e4TBnT_7NU21NwlRPTY0OLYVIs"
+    },
+    {
+      "crv": "Ed25519",
+      "kid": "ed-1",
+      "kty": "OKP",
+      "x": "T4TwCZtoUQ9siEikPwe07upOuGYgUGWA6L74KTggtv8"
+    },
+    {
+      "e": "AQAB",
+      "kid": "rs-weak",
+      "kty": "RSA",
+      "n": "6x5kf2mPvJdxhKrCXjWXY5u62YrBLdwashvmuX8HJvTjH10xygcyDY52IrV4INEcCMc3i3Y3GujschKQMGjv_BG8cGl3O-iLPKiD6wZlOEqcBtyhIp5xclBYtxbUoTqOltQlsSmkXEa6-rUojkySmWDK4iIx0onMaDtHTgDRANk"
+    },
+    {
+      "alg": "RS256",
+      "crv": "P-256",
+      "kid": "es-alg-rs",
+      "kty": "EC",
+      "x": "PPK5PVgHxbAr5xOqeOtixxwBU3ZuEpHzubPuFjT4NoM",
+      "y": "_5KrjHEefzPK7hnr7e4TBnT_7NU21NwlRPTY0OLYVIs"
+    },
+    {
+      "e": "AQAB",
+      "kid": "rs-enc",
+      "kty": "RSA",
+      "n": "uEaeeuXx6g6OU_NXgxgriJWE6eukiDLbrM5_3sgy3WouNVf6Muqzhf9i7QmtxIKRz2uDoIqCXDkjZA7wp7u8W2OsFKsJReOEMGsnr5ZxYhqhHl3CtBsw08FXDyNJRtjwEERhFs5S9DmKrWQnh_jNOB0Z2h3uNxxsSH4gnmVB0KOl0LQSS3UU1CP6ogkCgiM2mgk9xfzKR6LiE94hrJkZ_30SdVyaR8uHDCqahghH5-E0WYCYTqLQ0-uhAA1qlvKrWckJb2MhE9pCVlbIxew9ucLZFC5oKTKyPe3Qw8y24WV1gbkFZDsTHlZXsGfJpeEclwADBZ-9t1JzsPUxyklUUQ",
+      "use": "enc"
+    },
+    {
+      "crv": "P-256",
+      "d": "nNkCHktdv_Tm_qjCAUcj-uXy1X-qY5eMiIr3PAj3wso",
+      "kid": "es-private",
+      "kty": "EC",
+      "x": "PPK5PVgHxbAr5xOqeOtixxwBU3ZuEpHzubPuFjT4NoM",
+      "y": "_5KrjHEefzPK7hnr7e4TBnT_7NU21NwlRPTY0OLYVIs"
+    }
+  ],
+  "vectors": [
+    {
+      "name": "rs256-valid",
+      "why": "an RS256 token signed by the published RSA key",
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InJzLTEiLCJ0eXAiOiJhdCtqd3QifQ.eyJhdWQiOiJodHRwczovL2FwaS5leGFtcGxlIiwiZXhwIjo0MTAyNDQ0ODAwLCJpYXQiOjE3MDAwMDAwMDAsImlzcyI6Imh0dHBzOi8vaWRwLmV4YW1wbGUiLCJzdWIiOiJ1c2VyLTEifQ.iaGOm1k57WiK7j0vS2Hz6S07E20oO7XGrEpbCiUTwns6YLxuJpIGvoc9ZNBNcyyj5H7xJ1d2Dxa5M4r6ASkGruy2C7Bvu7C9CkZ_uhotixEl9thQs8q1AHs0RY6guExuudyOR0_UynzMAotGyuicaM8j7vfNMtUhVBuG_G-fUfAOUF44D_mOpv1YCj86Lnm0lQ7VcTv41ky9v4LNXKdZTBkEyDXmEsMvPg8WrR2tg-jaYDnCECZnZRxLSMiqVU7138xp0wSzOG37ReFn_uxE8kVATcdnsE4UV5GbqcnSWuVKLq20kky1bD6Sf4_k0YILeLAtXDgsExxR_HObfuqzOA",
+      "algorithms": [
+        "RS256",
+        "ES256",
+        "EdDSA"
+      ],
+      "verdict": "ok"
+    },
+    {
+      "name": "es256-valid",
+      "why": "an ES256 token signed by the published P-256 key",
+      "token": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImVzLTEiLCJ0eXAiOiJhdCtqd3QifQ.eyJhdWQiOiJodHRwczovL2FwaS5leGFtcGxlIiwiZXhwIjo0MTAyNDQ0ODAwLCJpYXQiOjE3MDAwMDAwMDAsImlzcyI6Imh0dHBzOi8vaWRwLmV4YW1wbGUiLCJzdWIiOiJ1c2VyLTEifQ.OHA61R9KbGcNLOmxK2fyv0fvj8vqZA0q0U5c9wZ76FAwfIqC8dAvqIb1kdh8iqkvX96Z69Y0OzIOhyKaxaf5wQ",
+      "algorithms": [
+        "RS256",
+        "ES256",
+        "EdDSA"
+      ],
+      "verdict": "ok"
+    },
+    {
+      "name": "eddsa-valid",
+      "why": "an EdDSA token signed by the published Ed25519 key",
+      "token": "eyJhbGciOiJFZERTQSIsImtpZCI6ImVkLTEiLCJ0eXAiOiJhdCtqd3QifQ.eyJhdWQiOiJodHRwczovL2FwaS5leGFtcGxlIiwiZXhwIjo0MTAyNDQ0ODAwLCJpYXQiOjE3MDAwMDAwMDAsImlzcyI6Imh0dHBzOi8vaWRwLmV4YW1wbGUiLCJzdWIiOiJ1c2VyLTEifQ.uIyy_F3heIkwIaY2bhyuRKIu993SBOcmg-aT7eeute_W4zEc5t5y8LEer5MaYNBb7rZwFx-5NPWc6VwpgLk8AQ",
+      "algorithms": [
+        "RS256",
+        "ES256",
+        "EdDSA"
+      ],
+      "verdict": "ok"
+    },
+    {
+      "name": "payload-tampered",
+      "why": "the signature of one payload on another payload",
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InJzLTEiLCJ0eXAiOiJhdCtqd3QifQ.eyJhdWQiOiJodHRwczovL2FwaS5leGFtcGxlIiwiZXhwIjo0MTAyNDQ0ODAwLCJpc3MiOiJodHRwczovL2lkcC5leGFtcGxlIiwic3ViIjoiYWRtaW4ifQ.iaGOm1k57WiK7j0vS2Hz6S07E20oO7XGrEpbCiUTwns6YLxuJpIGvoc9ZNBNcyyj5H7xJ1d2Dxa5M4r6ASkGruy2C7Bvu7C9CkZ_uhotixEl9thQs8q1AHs0RY6guExuudyOR0_UynzMAotGyuicaM8j7vfNMtUhVBuG_G-fUfAOUF44D_mOpv1YCj86Lnm0lQ7VcTv41ky9v4LNXKdZTBkEyDXmEsMvPg8WrR2tg-jaYDnCECZnZRxLSMiqVU7138xp0wSzOG37ReFn_uxE8kVATcdnsE4UV5GbqcnSWuVKLq20kky1bD6Sf4_k0YILeLAtXDgsExxR_HObfuqzOA",
+      "algorithms": [
+        "RS256",
+        "ES256",
+        "EdDSA"
+      ],
+      "verdict": "reject",
+      "code": "signature"
+    },
+    {
+      "name": "signature-truncated",
+      "why": "the last byte of the signature removed (cut at a base64url boundary, so every decoder reads it as a one-byte-shorter signature)",
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InJzLTEiLCJ0eXAiOiJhdCtqd3QifQ.eyJhdWQiOiJodHRwczovL2FwaS5leGFtcGxlIiwiZXhwIjo0MTAyNDQ0ODAwLCJpYXQiOjE3MDAwMDAwMDAsImlzcyI6Imh0dHBzOi8vaWRwLmV4YW1wbGUiLCJzdWIiOiJ1c2VyLTEifQ.iaGOm1k57WiK7j0vS2Hz6S07E20oO7XGrEpbCiUTwns6YLxuJpIGvoc9ZNBNcyyj5H7xJ1d2Dxa5M4r6ASkGruy2C7Bvu7C9CkZ_uhotixEl9thQs8q1AHs0RY6guExuudyOR0_UynzMAotGyuicaM8j7vfNMtUhVBuG_G-fUfAOUF44D_mOpv1YCj86Lnm0lQ7VcTv41ky9v4LNXKdZTBkEyDXmEsMvPg8WrR2tg-jaYDnCECZnZRxLSMiqVU7138xp0wSzOG37ReFn_uxE8kVATcdnsE4UV5GbqcnSWuVKLq20kky1bD6Sf4_k0YILeLAtXDgsExxR_HObfuqz",
+      "algorithms": [
+        "RS256",
+        "ES256",
+        "EdDSA"
+      ],
+      "verdict": "reject",
+      "code": "signature"
+    },
+    {
+      "name": "alg-none",
+      "why": "alg none with an empty signature",
+      "token": "eyJhbGciOiJub25lIiwia2lkIjoicnMtMSIsInR5cCI6ImF0K2p3dCJ9.eyJhdWQiOiJodHRwczovL2FwaS5leGFtcGxlIiwiZXhwIjo0MTAyNDQ0ODAwLCJpYXQiOjE3MDAwMDAwMDAsImlzcyI6Imh0dHBzOi8vaWRwLmV4YW1wbGUiLCJzdWIiOiJ1c2VyLTEifQ.",
+      "algorithms": [
+        "RS256",
+        "ES256",
+        "EdDSA"
+      ],
+      "verdict": "reject",
+      "code": "algorithm"
+    },
+    {
+      "name": "alg-hs256-confusion",
+      "why": "HS256 with the RSA public key as the HMAC secret (the classic confusion forgery)",
+      "token": "eyJhbGciOiJIUzI1NiIsImtpZCI6InJzLTEiLCJ0eXAiOiJhdCtqd3QifQ.eyJhdWQiOiJodHRwczovL2FwaS5leGFtcGxlIiwiZXhwIjo0MTAyNDQ0ODAwLCJpYXQiOjE3MDAwMDAwMDAsImlzcyI6Imh0dHBzOi8vaWRwLmV4YW1wbGUiLCJzdWIiOiJ1c2VyLTEifQ.ebVE4TBQR3QvKeWZ5V349eAAbB8MIY_bfPUp2Jy2pQo",
+      "algorithms": [
+        "RS256",
+        "ES256",
+        "EdDSA"
+      ],
+      "verdict": "reject",
+      "code": "algorithm"
+    },
+    {
+      "name": "alg-not-allowed",
+      "why": "a valid ES256 token when the caller allows only RS256",
+      "token": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImVzLTEiLCJ0eXAiOiJhdCtqd3QifQ.eyJhdWQiOiJodHRwczovL2FwaS5leGFtcGxlIiwiZXhwIjo0MTAyNDQ0ODAwLCJpYXQiOjE3MDAwMDAwMDAsImlzcyI6Imh0dHBzOi8vaWRwLmV4YW1wbGUiLCJzdWIiOiJ1c2VyLTEifQ.Fhfooxvn3vLqLF7-cOOqYAnFWHedtcIhLglkUr2Nxl8aLgY5Lyhq_oi1M7LZZnNRLiiLM4oa6RLZvFF7L1O2mg",
+      "algorithms": [
+        "RS256"
+      ],
+      "verdict": "reject",
+      "code": "algorithm"
+    },
+    {
+      "name": "kid-unknown",
+      "why": "a valid-looking token naming a key that is not in the set",
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6Im5vLXN1Y2gta2V5IiwidHlwIjoiYXQrand0In0.eyJhdWQiOiJodHRwczovL2FwaS5leGFtcGxlIiwiZXhwIjo0MTAyNDQ0ODAwLCJpYXQiOjE3MDAwMDAwMDAsImlzcyI6Imh0dHBzOi8vaWRwLmV4YW1wbGUiLCJzdWIiOiJ1c2VyLTEifQ.Ilb1kPiKXJtgJ7ZCQ_kA21OAI870o9YWKviW1eKMEF0hrOEb3-ECuXzon-CdQImpZp6FuQ9TFVJ5HbV5T1t24jWm9OKyCas7QpBvJX5kdVgzPOg0ZQ6m31h0gWT4LSpW-BaomaEiHIKsOFLMO3fnGLzUHa2KNV4U7D5qIOSqG86oDtjTWclpnGzHrNS_mHt7EatLZYdff2gjCG66qhMQfskx7SxGgEzXL-F80drdbKY1fsChv-u-bn6cS0xlw3N5HrJCKrRlZ7JWV14fMGJE2P4wxLmNGTUhNKXTXc22waP393nZ5YqMEb1jABaqXTb-AyPKOzgTZnKyU-arumiNYA",
+      "algorithms": [
+        "RS256",
+        "ES256",
+        "EdDSA"
+      ],
+      "verdict": "reject",
+      "code": "key"
+    },
+    {
+      "name": "kid-wrong-type",
+      "why": "an RS256 header naming the EC key",
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6ImVzLTEiLCJ0eXAiOiJhdCtqd3QifQ.eyJhdWQiOiJodHRwczovL2FwaS5leGFtcGxlIiwiZXhwIjo0MTAyNDQ0ODAwLCJpYXQiOjE3MDAwMDAwMDAsImlzcyI6Imh0dHBzOi8vaWRwLmV4YW1wbGUiLCJzdWIiOiJ1c2VyLTEifQ.nzyEA44BYkncAK3R_olWVV2ZSr7zsQr9QAbNiWWNhQh0lzLyG4gk2l3PixyFGhWDivTHKV_zOnIelhPqnyGYMgtiYqGhiczMUzjruIrNrWb4-kSjx4e5-ptz5NTvGvwb8Ob7ZuQ22-CXtMdqRNnbKyFyGkliKWp6fHBIg5ZOKFf4hnsiT6oNnW9ze82f839S-vh59SBkZJfu77j4KpN4OVfVF97ysii8Obm_VK3L0J-OaTC7h2Cttd6q1CTp5nJTY1Gn_3ks0vDTCRUXEl7QeFkyE_rUmfy3RKd-xOt4NmbMV7NkH9j8CSM6hkjWEg3pnXQ-fzEp_anwkCRZciPZrg",
+      "algorithms": [
+        "RS256",
+        "ES256",
+        "EdDSA"
+      ],
+      "verdict": "reject",
+      "code": "key"
+    },
+    {
+      "name": "key-stated-for-another-alg",
+      "why": "an ES256 token whose key says it is for RS256",
+      "token": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImVzLWFsZy1ycyIsInR5cCI6ImF0K2p3dCJ9.eyJhdWQiOiJodHRwczovL2FwaS5leGFtcGxlIiwiZXhwIjo0MTAyNDQ0ODAwLCJpYXQiOjE3MDAwMDAwMDAsImlzcyI6Imh0dHBzOi8vaWRwLmV4YW1wbGUiLCJzdWIiOiJ1c2VyLTEifQ.wAcwWTegnwpn1wEE1Zn2Rb0XMU7-BpoGhyskWfxYJm0d5827tZgfdMm2q0KQhicgtpZQx156ObVZWVV6lc134Q",
+      "algorithms": [
+        "RS256",
+        "ES256",
+        "EdDSA"
+      ],
+      "verdict": "reject",
+      "code": "algorithm"
+    },
+    {
+      "name": "key-for-encryption",
+      "why": "a correctly signed RS256 token under a key marked use=enc",
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InJzLWVuYyIsInR5cCI6ImF0K2p3dCJ9.eyJhdWQiOiJodHRwczovL2FwaS5leGFtcGxlIiwiZXhwIjo0MTAyNDQ0ODAwLCJpYXQiOjE3MDAwMDAwMDAsImlzcyI6Imh0dHBzOi8vaWRwLmV4YW1wbGUiLCJzdWIiOiJ1c2VyLTEifQ.SVVRVh4Qnr3Ap_nbBX9bsIynzGNXRM-5Bz0hASU_JH_Kk9bvcB1aZQsm9THck7DOzfP9YAi1mEBHTJmiSIZknHtZ1XGn97m2bfhzJ63CLWIo25heuY1SnW92-9Q8m2yn-k_8AX_HwBqZpsWJxeStjfueEXemxj-BQFv4xAlBliUsKqMrQLGKm7q-hcfZ0X5K0R5Fb4C00olURCtXhyavoRvTEsdEjGT05CIAMTUgJ9XXliIBdQCZBGlGXh6uylGC3ZwRzrCPzfkUS86TS6JcvISyK7e8FGWnIrDWOsSeLP102TjCNK0eMkorF6IyZPg9VOsYIYu-9GNJSIBpYyavWw",
+      "algorithms": [
+        "RS256",
+        "ES256",
+        "EdDSA"
+      ],
+      "verdict": "reject",
+      "code": "key"
+    },
+    {
+      "name": "key-with-private-member",
+      "why": "a correctly signed ES256 token under a key that carries its private member d",
+      "token": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImVzLXByaXZhdGUiLCJ0eXAiOiJhdCtqd3QifQ.eyJhdWQiOiJodHRwczovL2FwaS5leGFtcGxlIiwiZXhwIjo0MTAyNDQ0ODAwLCJpYXQiOjE3MDAwMDAwMDAsImlzcyI6Imh0dHBzOi8vaWRwLmV4YW1wbGUiLCJzdWIiOiJ1c2VyLTEifQ.s2TzRwGklbRF5DIkWk4WQk7aHftxwYriigUijBPBM6INAeCi7TaHSr0J4kYy018bqRR8mxH4nTxBDTwHBMVWGA",
+      "algorithms": [
+        "RS256",
+        "ES256",
+        "EdDSA"
+      ],
+      "verdict": "reject",
+      "code": "key"
+    },
+    {
+      "name": "key-too-weak",
+      "why": "a correctly signed RS256 token under a 1024-bit RSA key",
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InJzLXdlYWsiLCJ0eXAiOiJhdCtqd3QifQ.eyJhdWQiOiJodHRwczovL2FwaS5leGFtcGxlIiwiZXhwIjo0MTAyNDQ0ODAwLCJpYXQiOjE3MDAwMDAwMDAsImlzcyI6Imh0dHBzOi8vaWRwLmV4YW1wbGUiLCJzdWIiOiJ1c2VyLTEifQ.hiUL0PmNjNclLSFjWIheiTVcze5aT-xRSsfhVZI8eKvIfH5gLePYyRZpgWpVgS0UkDWmfdmdSq8uD3xs_AGeuwumgWQgHB44tcWMHwmApfQ9qwpwQYKiUNbtfJIlHZyLT0UI5A23y-UN0PrxhpYKO-c3jDhh7Cy3Nm5L-irLWT8",
+      "algorithms": [
+        "RS256",
+        "ES256",
+        "EdDSA"
+      ],
+      "verdict": "reject",
+      "code": "key"
+    },
+    {
+      "name": "es256-signature-der",
+      "why": "an ES256 signature in DER form instead of raw r || s",
+      "token": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImVzLTEiLCJ0eXAiOiJhdCtqd3QifQ.eyJhdWQiOiJodHRwczovL2FwaS5leGFtcGxlIiwiZXhwIjo0MTAyNDQ0ODAwLCJpYXQiOjE3MDAwMDAwMDAsImlzcyI6Imh0dHBzOi8vaWRwLmV4YW1wbGUiLCJzdWIiOiJ1c2VyLTEifQ.MEYCIQCWp9iTVrepAacuKLVyqk7botHKZ8X42gIFNWHHoABAaQIhANS8D56T9o_F4trQLaq5ZV11kM1PYPRN3XwmVOQRgB1K",
+      "algorithms": [
+        "RS256",
+        "ES256",
+        "EdDSA"
+      ],
+      "verdict": "reject",
+      "code": "signature"
+    },
+    {
+      "name": "four-parts",
+      "why": "a fourth dot-separated part",
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InJzLTEiLCJ0eXAiOiJhdCtqd3QifQ.eyJhdWQiOiJodHRwczovL2FwaS5leGFtcGxlIiwiZXhwIjo0MTAyNDQ0ODAwLCJpYXQiOjE3MDAwMDAwMDAsImlzcyI6Imh0dHBzOi8vaWRwLmV4YW1wbGUiLCJzdWIiOiJ1c2VyLTEifQ.iaGOm1k57WiK7j0vS2Hz6S07E20oO7XGrEpbCiUTwns6YLxuJpIGvoc9ZNBNcyyj5H7xJ1d2Dxa5M4r6ASkGruy2C7Bvu7C9CkZ_uhotixEl9thQs8q1AHs0RY6guExuudyOR0_UynzMAotGyuicaM8j7vfNMtUhVBuG_G-fUfAOUF44D_mOpv1YCj86Lnm0lQ7VcTv41ky9v4LNXKdZTBkEyDXmEsMvPg8WrR2tg-jaYDnCECZnZRxLSMiqVU7138xp0wSzOG37ReFn_uxE8kVATcdnsE4UV5GbqcnSWuVKLq20kky1bD6Sf4_k0YILeLAtXDgsExxR_HObfuqzOA.x",
+      "algorithms": [
+        "RS256",
+        "ES256",
+        "EdDSA"
+      ],
+      "verdict": "reject",
+      "code": "malformed"
+    },
+    {
+      "name": "two-parts",
+      "why": "no signature part",
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InJzLTEiLCJ0eXAiOiJhdCtqd3QifQ.eyJhdWQiOiJodHRwczovL2FwaS5leGFtcGxlIiwiZXhwIjo0MTAyNDQ0ODAwLCJpYXQiOjE3MDAwMDAwMDAsImlzcyI6Imh0dHBzOi8vaWRwLmV4YW1wbGUiLCJzdWIiOiJ1c2VyLTEifQ",
+      "algorithms": [
+        "RS256",
+        "ES256",
+        "EdDSA"
+      ],
+      "verdict": "reject",
+      "code": "malformed"
+    },
+    {
+      "name": "header-not-base64",
+      "why": "a header that is not base64url",
+      "token": "!!!.eyJhdWQiOiJodHRwczovL2FwaS5leGFtcGxlIiwiZXhwIjo0MTAyNDQ0ODAwLCJpYXQiOjE3MDAwMDAwMDAsImlzcyI6Imh0dHBzOi8vaWRwLmV4YW1wbGUiLCJzdWIiOiJ1c2VyLTEifQ.iaGOm1k57WiK7j0vS2Hz6S07E20oO7XGrEpbCiUTwns6YLxuJpIGvoc9ZNBNcyyj5H7xJ1d2Dxa5M4r6ASkGruy2C7Bvu7C9CkZ_uhotixEl9thQs8q1AHs0RY6guExuudyOR0_UynzMAotGyuicaM8j7vfNMtUhVBuG_G-fUfAOUF44D_mOpv1YCj86Lnm0lQ7VcTv41ky9v4LNXKdZTBkEyDXmEsMvPg8WrR2tg-jaYDnCECZnZRxLSMiqVU7138xp0wSzOG37ReFn_uxE8kVATcdnsE4UV5GbqcnSWuVKLq20kky1bD6Sf4_k0YILeLAtXDgsExxR_HObfuqzOA",
+      "algorithms": [
+        "RS256",
+        "ES256",
+        "EdDSA"
+      ],
+      "verdict": "reject",
+      "code": "malformed"
+    },
+    {
+      "name": "header-not-object",
+      "why": "a header that is a JSON array",
+      "token": "W10.eyJhdWQiOiJodHRwczovL2FwaS5leGFtcGxlIiwiZXhwIjo0MTAyNDQ0ODAwLCJpYXQiOjE3MDAwMDAwMDAsImlzcyI6Imh0dHBzOi8vaWRwLmV4YW1wbGUiLCJzdWIiOiJ1c2VyLTEifQ.iaGOm1k57WiK7j0vS2Hz6S07E20oO7XGrEpbCiUTwns6YLxuJpIGvoc9ZNBNcyyj5H7xJ1d2Dxa5M4r6ASkGruy2C7Bvu7C9CkZ_uhotixEl9thQs8q1AHs0RY6guExuudyOR0_UynzMAotGyuicaM8j7vfNMtUhVBuG_G-fUfAOUF44D_mOpv1YCj86Lnm0lQ7VcTv41ky9v4LNXKdZTBkEyDXmEsMvPg8WrR2tg-jaYDnCECZnZRxLSMiqVU7138xp0wSzOG37ReFn_uxE8kVATcdnsE4UV5GbqcnSWuVKLq20kky1bD6Sf4_k0YILeLAtXDgsExxR_HObfuqzOA",
+      "algorithms": [
+        "RS256",
+        "ES256",
+        "EdDSA"
+      ],
+      "verdict": "reject",
+      "code": "malformed"
+    },
+    {
+      "name": "payload-not-object",
+      "why": "a payload that is a JSON array",
+      "token": "eyJhbGciOiJSUzI1NiIsImtpZCI6InJzLTEiLCJ0eXAiOiJhdCtqd3QifQ.W10.rDYFTqWzuO9w2S7a9yQVQxcJ_RphR3TelXKa6h50bxIN9XsSReJqquFAZl3l0ZIn8fOVhyyknUIii9IdvptBSU78Hg55Mb5CYHzDMq_CujWfwYmwoF3D3mnHthzC-lhuSMqqXdzU4BnvzKeu3X4qKgL5VTEckT751F7YDheWfIXcMJr2u3BtlcCTPyTymCwVBpytYw7cWRxqRv2ER0uUVab5ETnGk5Ux2wmANoQCSe7nz1R7jd6xIWRHeWYRPTIJm-f7QvNaIUJnvxbl2iNdZLdKVLJCl1ko634aMpzZmg9wSOicpLWpV7iY8HygdaRqRA6JtF245oLMb8mchesPtA",
+      "algorithms": [
+        "RS256",
+        "ES256",
+        "EdDSA"
+      ],
+      "verdict": "reject",
+      "code": "malformed"
+    },
+    {
+      "name": "empty",
+      "why": "an empty string",
+      "token": "",
+      "algorithms": [
+        "RS256",
+        "ES256",
+        "EdDSA"
+      ],
+      "verdict": "reject",
+      "code": "malformed"
+    }
+  ],
+  "version": 1
+}
