@@ -56,7 +56,7 @@ Which standards the verifier speaks and the tests that prove each are listed in 
 the AuthZEN request and cache, and session identifiers and cookies. It has no network, clock or storage of its own: the caller fetches the documents, passes `now`, and keeps the sessions. Consume it by git tag:
 
 ```toml
-meddleware-identity = { git = "https://github.com/meddleware-org/identity-contract", tag = "v0.0.6" }
+meddleware-identity = { git = "https://github.com/meddleware-org/identity-contract", tag = "v0.0.7" }
 ```
 
 ```bash
