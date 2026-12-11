@@ -50,7 +50,7 @@ jobs:
         run: cargo test --locked --features testing
       # cargo-llvm-cov, installed by the pinned action the other Rust repositories use.
       - name: Install cargo-llvm-cov
-        uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
+        uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
         with:
           tool: cargo-llvm-cov@0.9.1
       # The coverage floor: fail below 90 % of lines.
